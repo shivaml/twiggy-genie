@@ -14,6 +14,11 @@ const app = new Hono();
 
 app.use("*", cors());
 
+app.onError((err, c) => {
+  console.error("API Error:", err);
+  return c.json({ error: err.message || "Internal Server Error" }, 500);
+});
+
 app.get("/health", (c) => c.json({ ok: true, service: "twiggy-api" }));
 
 app.route("/", authRoutes);
