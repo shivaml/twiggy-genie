@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Twiggy Genie — AI Food Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes geniePulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 45px rgba(249, 115, 22, 0.55), inset 0 0 24px rgba(251, 191, 36, 0.45); }
+        50% { transform: scale(1.06); box-shadow: 0 0 75px rgba(249, 115, 22, 0.8), inset 0 0 34px rgba(251, 191, 36, 0.7); }
+      }
+      @keyframes marqueeScroll {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+      .genie-orb {
+        animation: geniePulse 3.2s ease-in-out infinite;
+      }
+      .popular-marquee {
+        display: flex;
+        width: max-content;
+        animation: marqueeScroll 22s linear infinite;
+      }
+      .popular-marquee:hover {
+        animation-play-state: paused;
+      }
+      .dot-grid {
+        background-image: radial-gradient(rgba(249, 115, 22, 0.14) 1px, transparent 1px);
+        background-size: 18px 18px;
+      }
+    </style>
+  </head>
+  <body class="bg-[#0b0503] text-orange-50 antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

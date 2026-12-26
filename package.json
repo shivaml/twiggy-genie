@@ -1,0 +1,16 @@
+{
+  "name": "twiggy-genie",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=apps/api run dev",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "seed": "npm --workspace=apps/api run seed",
+    "db:push": "npm --workspace=apps/api run db:push",
+    "test": "npm --workspace=apps/api run test",
+    "eval": "node --env-file=.env scripts/eval.js"
+  }
+}
