@@ -16,7 +16,11 @@ app.use("*", cors());
 
 app.onError((err, c) => {
   console.error("API Error:", err);
-  return c.json({ error: err.message || "Internal Server Error" }, 500);
+  const detail =
+    err?.message ||
+    (Array.isArray(err?.errors) ? err.errors.map((e) => e.message).join("; ") : "") ||
+    String(err);
+  return c.json({ error: detail || "Internal Server Error" }, 500);
 });
 
 app.get("/health", (c) => c.json({ ok: true, service: "twiggy-api" }));
