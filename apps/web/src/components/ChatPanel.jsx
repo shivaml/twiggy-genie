@@ -195,7 +195,7 @@ export default function ChatPanel({
             <span className="text-white font-semibold text-sm">Listening</span>
           </div>
           <p className="text-sm text-orange-200/80">
-            Genie is listening... speak your order
+            {voice.interimText || "Genie is listening... speak your order"}
           </p>
           <button
             type="button"
@@ -204,6 +204,12 @@ export default function ChatPanel({
           >
             Stop Listening
           </button>
+        </div>
+      )}
+
+      {voice.voiceError && (
+        <div className="px-4 py-1.5 bg-red-950/70 border-t border-red-500/30 text-xs text-red-300 text-center">
+          {voice.voiceError}
         </div>
       )}
 

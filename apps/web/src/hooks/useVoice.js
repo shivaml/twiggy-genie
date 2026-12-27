@@ -3,6 +3,8 @@ import { useState, useRef } from "react";
 export function useVoice({ onTranscript }) {
   const [listening, setListening] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(false);
+  const [interimText, setInterimText] = useState("");
+  const [voiceError, setVoiceError] = useState("");
   const recognitionRef = useRef(null);
 
   const SpeechRecognition =
@@ -10,8 +12,13 @@ export function useVoice({ onTranscript }) {
     (window.SpeechRecognition || window.webkitSpeechRecognition);
 
   function toggleListening() {
+    setVoiceError("");
+    setInterimText("");
+
     if (!SpeechRecognition) {
-      alert("Speech recognition is not supported in this browser.");
+      const msg = "Voice input needs Chrome, Edge, or Safari on HTTPS/localhost.";
+      setVoiceError(msg);
+      alert(msg);
       return;
     }
 
@@ -23,17 +30,46 @@ export function useVoice({ onTranscript }) {
 
     const recognition = new SpeechRecognition();
     recognition.lang = "en-IN";
-    recognition.interimResults = false;
-    recognition.onresult = (e) => {
-      const text = e.results?.[0]?.[0]?.transcript || "";
-      if (text) onTranscript?.(text);
-    };
-    recognition.onend = () => setListening(false);
-    recognition.onerror = () => setListening(false);
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
 
-    recognitionRef.current = recognition;
-    setListening(true);
-    recognition.start();
+    recognition.onresult = (e) => {
+      const result = e.results?.[e.results.length - 1];
+      const text = result?.[0]?.transcript || "";
+      setInterimText(text);
+      if (result?.isFinal && text.trim()) {
+        setInterimText("");
+        onTranscript?.(text.trim());
+      }
+    };
+
+    recognition.onerror = (e) => {
+      const err = e?.error || "unknown";
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        setVoiceError("Mic permission denied. Allow Microphone in your browser & macOS settings.");
+      } else if (err === "no-speech") {
+        setVoiceError("No speech detected. Try speaking again.");
+      } else if (err === "network") {
+        setVoiceError("Speech service network error (try Chrome/Safari).");
+      } else {
+        setVoiceError(`Voice error: ${err}`);
+      }
+      setListening(false);
+    };
+
+    recognition.onend = () => {
+      setListening(false);
+      setInterimText("");
+    };
+
+    try {
+      recognitionRef.current = recognition;
+      setListening(true);
+      recognition.start();
+    } catch (err) {
+      setVoiceError(err.message || "Could not start microphone.");
+      setListening(false);
+    }
   }
 
   function speak(text) {
@@ -46,6 +82,8 @@ export function useVoice({ onTranscript }) {
 
   return {
     listening,
+    interimText,
+    voiceError,
     ttsEnabled,
     setTtsEnabled,
     toggleListening,
