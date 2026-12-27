@@ -6,6 +6,8 @@ export function useVoice({ onTranscript }) {
   const [interimText, setInterimText] = useState("");
   const [voiceError, setVoiceError] = useState("");
   const recognitionRef = useRef(null);
+  const latestTextRef = useRef("");
+  const sentRef = useRef(false);
 
   const SpeechRecognition =
     typeof window !== "undefined" &&
@@ -28,18 +30,28 @@ export function useVoice({ onTranscript }) {
       return;
     }
 
+    latestTextRef.current = "";
+    sentRef.current = false;
+
     const recognition = new SpeechRecognition();
     recognition.lang = "en-IN";
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
 
     recognition.onresult = (e) => {
-      const result = e.results?.[e.results.length - 1];
-      const text = result?.[0]?.transcript || "";
-      setInterimText(text);
-      if (result?.isFinal && text.trim()) {
+      const fullText = Array.from(e.results || [])
+        .map((r) => r[0]?.transcript || "")
+        .join(" ")
+        .trim();
+
+      latestTextRef.current = fullText;
+      setInterimText(fullText);
+
+      const last = e.results?.[e.results.length - 1];
+      if (last?.isFinal && fullText && !sentRef.current) {
+        sentRef.current = true;
         setInterimText("");
-        onTranscript?.(text.trim());
+        onTranscript?.(fullText);
       }
     };
 
@@ -59,6 +71,11 @@ export function useVoice({ onTranscript }) {
 
     recognition.onend = () => {
       setListening(false);
+      if (!sentRef.current && latestTextRef.current) {
+        sentRef.current = true;
+        onTranscript?.(latestTextRef.current);
+      }
+      latestTextRef.current = "";
       setInterimText("");
     };
 
