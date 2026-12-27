@@ -29,3 +29,7 @@ Because external MCP clients and automated tests connect directly to `/mcp`, all
 
 ### 4. Gzip-Compressed Chat History
 Active chats are stored in `messages` for fast appends; when archived/closed (`POST /api/chats/:id/compress`), messages are serialized, compressed with `zlib.gzipSync` into `conversations.compressed_blob` (`BYTEA`), and deleted from `messages`, while `conversations.title` remains uncompressed for fast sidebar loading.
+
+### 5. Performance Caching & Eval Failure Fix
+- **Eval Failure & Fix:** Initial 25-intent evals scored `18/25` (`72.0%`) because consecutive turns triggered Gemini `429`/`503` rate-limit drops (`tools=0 | 0ms`). Adding `generateWithRetry()` with exponential backoff in `apps/api/src/agent/genie.js` raised the score to `25/25` and `40/40` (`100%`, `0` constraint violations).
+- **In-Memory Caching:** 5-minute catalog cache (`getCatalog()`), 30-second session cache (invalidated immediately on `PATCH /api/auth/me`), and 10-minute city weather cache eliminate redundant remote Supabase/API round-trips.

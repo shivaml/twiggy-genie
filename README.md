@@ -26,12 +26,20 @@ Twiggy is a 6-city food delivery commerce backend, remote Streamable HTTP MCP se
    ```
 
 ## Automated Test Token (`/api/eval/token`)
+Live API: `https://twiggy-api-3gdv.onrender.com` (or `http://localhost:3001` locally)
+
 ```bash
-curl -X POST http://localhost:3001/api/eval/token \
+curl -X POST https://twiggy-api-3gdv.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
-Use the returned `token` as `Authorization: Bearer <token>` against `http://localhost:3001/mcp`.
+Use the returned `token` as `Authorization: Bearer <token>` against `https://twiggy-api-3gdv.onrender.com/mcp`.
+
+## Unit Tests (`npm test`)
+```bash
+npm test
+```
+Runs `apps/api/tests/guardrails.test.js` (diet, allergens, closed-restaurant, prompt-injection sanitization, and high-value threshold checks — 6/6 passing).
 
 ## Evals (M6)
 Start the API server (`npm run dev:api`), then run:
